@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Ôn Tập Lịch Sử 10 - Cuối Học Kì I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --content: #1e293b;
+        --card: #111827;
+        --border: #334155;
+        --card-border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .opt-correct {
+      border-color: var(--success) !important;
+      background-color: color-mix(in srgb, var(--success) 14%, transparent) !important;
+    }
+    .opt-wrong {
+      border-color: var(--error) !important;
+      background-color: color-mix(in srgb, var(--error) 14%, transparent) !important;
+    }
+    .badge-warn {
+      background-color: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Ôn Tập Cuối Học Kì I — Lịch Sử 10</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+            Đề cương Trường THPT Lạc Thủy B • 40 câu trắc nghiệm • 6 câu đúng/sai • 7 câu tự luận
+          </p>
+        </div>
+        <button id="btn-reset" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--content)] transition">
+          Làm lại từ đầu
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Đã làm</div>
+          <div id="stat-done" class="text-base sm:text-lg font-bold tabular-nums">0 / 64</div>
+        </div>
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Trả lời đúng</div>
+          <div id="stat-correct" class="text-base sm:text-lg font-bold tabular-nums text-[var(--success)]">0</div>
+        </div>
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Tỉ lệ đúng</div>
+          <div id="stat-rate" class="text-base sm:text-lg font-bold tabular-nums">0%</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button data-tab="p1" class="tab-btn tab-active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] transition">
+          Phần I: Trắc nghiệm (40)
+        </button>
+        <button data-tab="p2" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] transition">
+          Phần II: Đúng / Sai (6)
+        </button>
+        <button data-tab="p3" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] transition">
+          Phần III: Tự luận (7)
+        </button>
+      </div>
+
+      <!-- Filter bar (for P1 & P2) -->
+      <div id="filter-bar" class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+        <span class="text-[var(--muted-foreground)] font-medium">Lọc:</span>
+        <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">Tất cả</button>
+        <button data-filter="corrected" class="filter-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)]">Câu cần lưu ý (tờ đề khoanh nhầm)</button>
+        <button data-filter="wrong" class="filter-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)]">Câu mình làm sai</button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main id="quiz-container" class="space-y-4"></main>
+  </div>
+
+  <script>
+    const PART1 = [
+      { id: 1, q: "Cuộc cách mạng công nghiệp lần thứ ba diễn ra trong khoảng thời gian nào sau đây?", opts: ["A. Từ nửa sau thế kỉ XX đến đầu thế kỉ XXI", "B. Từ nửa sau thế kỉ XIX đến đầu thế kỉ XX", "C. Từ nửa sau thế kỉ XVIII đến đầu thế kỉ XIX", "D. Từ nửa sau thế kỉ XIX đến nửa sau thế kỉ XX"], ans: 0, exp: "CMCN lần thứ ba (cách mạng kĩ thuật số) diễn ra từ nửa sau thế kỉ XX đến đầu thế kỉ XXI." },
+      { id: 2, q: "Thành tựu quan trọng đầu tiên của cách mạng công nghiệp lần thứ ba là", opts: ["A. Rô-bốt.", "B. Vệ tinh.", "C. Tàu chiến.", "D. Máy tính."], ans: 3, exp: "Sự ra đời của máy tính điện tử là thành tựu quan trọng đầu tiên mở đầu CMCN lần thứ ba." },
+      { id: 3, q: "Năm 1946, sự ra đời của máy tính ENIAC đã góp phần quan trọng trong việc đặt nền móng cho", opts: ["A. mạng internet.", "B. máy tính điện tử.", "C. công nghệ in 3D.", "D. công nghệ na-nô."], ans: 1, exp: "ENIAC (1946, Mỹ) là chiếc máy tính điện tử đầu tiên, đặt nền móng cho ngành máy tính hiện đại." },
+      { id: 4, q: "Nhận định nào sau đây đúng nhất về sản phẩm cừu “Đô-li” trong cuộc cách mạng công nghiệp hiện đại?", opts: ["A. Cừu “Đô-li” là sản phẩm của kĩ thuật nhân bản, nó không có cha, nhưng lại có 3 mẹ.", "B. Cừu “Đô-li” là sản phẩm của kĩ thuật nhân bản, nó sinh ra từ cha, không có mẹ.", "C. Cừu “Đô-li” là sản phẩm của kĩ thuật nhân bản, nó không có mẹ, nhưng lại có 3 cha.", "D. Cừu “Đô-li” là sản phẩm của công nghệ na-nô, nó không có mẹ, nhưng lại có 3 cha."], ans: 0, exp: "Cừu Dolly (1996) được nhân bản vô tính từ tế bào tuyến vú của cừu mẹ 1, trứng bỏ nhân của cừu mẹ 2 và mang thai hộ bởi cừu mẹ 3." },
+      { id: 5, q: "Hệ thống máy tự động là một trong những thành tựu tiêu biểu của cuộc cách mạng công nghiệp lần thứ ba trên lĩnh vực nào sau đây?", opts: ["A. Công nghệ sinh học", "B. Giao thông vận tải", "C. Công cụ sản xuất", "D. Chinh phục vũ trụ"], ans: 2, exp: "Máy tự động và hệ thống tự động hóa thuộc lĩnh vực công cụ sản xuất." },
+      { id: 6, q: "Ý nào sau đây không phải là thành tựu cơ bản của cách mạng công nghiệp lần thứ ba?", opts: ["A. Trí tuệ nhân tạo (AI).", "B. Mạng Internet không dây.", "C. Máy tính.", "D. Chinh phục vũ trụ."], ans: 0, exp: "Trí tuệ nhân tạo (AI) là thành tựu tiêu biểu của CMCN lần thứ tư (4.0), không phải CMCN lần thứ ba." },
+      { id: 7, q: "Ý nào sau đây không phải là thành tựu cơ bản của cách mạng công nghiệp lần thứ ba? (Câu bị lặp lại từ Câu 6 trên đề cương)", opts: ["A. Trí tuệ nhân tạo (AI).", "B. Mạng Internet không dây.", "C. Máy tính.", "D. Chinh phục vũ trụ."], ans: 0, exp: "Trí tuệ nhân tạo (AI) thuộc CMCN lần thứ tư." },
+      { id: 8, q: "Kinh đô Thăng Long ở Việt Nam là một công trình thuộc dòng kiến trúc nào sau đây?", opts: ["A. Kiến trúc dân gian.", "B. Kiến trúc tôn giáo.", "C. Kiến trúc cung đình.", "D. Kiến trúc cổ điển."], ans: 2, exp: "Kinh đô Thăng Long (Hoàng thành Thăng Long) là công trình tiêu biểu cho dòng kiến trúc cung đình." },
+      { id: 9, q: "Cư dân Đông Nam Á thời cổ - trung đại tiếp thu tôn giáo nào từ phương Tây?", opts: ["A. Phật giáo.", "B. Hin-đu giáo.", "C. Thiên chúa giáo.", "D. Hồi giáo."], ans: 2, exp: "Từ thế kỉ XVI, Thiên chúa giáo (Công giáo) du nhập vào Đông Nam Á theo chân các thương nhân và giáo sĩ phương Tây." },
+      { id: 10, q: "Văn minh Văn Lang - Âu Lạc còn được gọi là", opts: ["A. văn minh Đại Việt.", "B. văn minh sông Mã.", "C. văn minh Việt Nam.", "D. văn minh sông Hồng."], ans: 3, exp: "Văn minh Văn Lang - Âu Lạc hình thành chủ yếu trên lưu vực sông Hồng nên còn gọi là văn minh sông Hồng." },
+      { id: 11, q: "Nội dung nào dưới đây mô tả không đúng bộ máy nhà nước thời Văn Lang?", opts: ["A. Đứng đầu đất nước là Vua Hùng.", "B. Lạc tướng đứng đầu các bộ.", "C. Cả nước được chia làm 30 bộ.", "D. Bồ chính cai quản các chiềng, chạ."], ans: 2, corrected: true, exp: "Lưu ý: Trên tờ đề khoanh nhầm D. Đáp án đúng là C vì nhà nước Văn Lang chỉ chia cả nước làm 15 bộ (không phải 30 bộ); còn Bồ chính cai quản chiềng, chạ là đúng." },
+      { id: 12, q: "Nội dung nào dưới đây không phản ánh đúng các tín ngưỡng của người Việt cổ?", opts: ["A. Thờ Thiên Chúa.", "B. Thờ các vị thần tự nhiên.", "C. Thờ cúng tổ tiên.", "D. Thờ các vị thủ lĩnh."], ans: 0, exp: "Thờ Thiên Chúa là tôn giáo du nhập từ phương Tây thời trung đại (thế kỉ XVI), không phải tín ngưỡng bản địa của người Việt cổ." },
+      { id: 13, q: "Văn minh Đông Nam Á từ thế kỉ XVI đến thế kỉ XIX có điểm khác biệt nào sau đây so với giai đoạn thế kỉ VII đến thế kỉ XV?", opts: ["A. Bắt đầu hình thành các quốc gia phong kiến lớn mạnh.", "B. Có sự du nhập của yếu tố văn hóa đến từ phương Tây.", "C. Chịu ảnh hưởng sâu sắc của văn minh Trung Hoa.", "D. Nền văn minh bước vào giai đoạn phát triển cực thịnh."], ans: 1, exp: "Từ thế kỉ XVI – XIX, văn hóa phương Tây (Thiên chúa giáo, chữ Quốc ngữ/Latinh hóa, khoa học kĩ thuật...) bắt đầu du nhập vào Đông Nam Á." },
+      { id: 14, q: "Một trong những khó khăn cơ bản của người lao động Việt Nam trước tác động của cuộc cách mạng công nghiệp lần thứ tư là", opts: ["A. chưa đáp ứng được yêu cầu về trình độ, chuyên môn, kĩ năng nghề nghiệp.", "B. lao động giản đơn trong các dây chuyền sản xuất có nguy cơ bị thay thế.", "C. số lượng công nhân trong doanh nghiệp có vốn đầu tư nước ngoài tăng.", "D. số lượng, chất lượng công nhân trong doanh nghiệp nhà nước giảm nhanh."], ans: 0, corrected: true, exp: "Lưu ý: Tờ đề khoanh B (và in thừa 1 dòng D). Trong đáp án chuẩn trắc nghiệm Lịch sử 10, ý A thường được chọn là khó khăn cơ bản từ nội tại người lao động, tuy nhiên ý B cũng là thách thức có thật trong CMCN 4.0." },
+      { id: 15, q: "Từ thế kỉ VII đến cuối thế kỉ XV là giai đoạn văn minh Đông Nam Á", opts: ["A. bước đầu hình thành.", "B. bước đầu phát triển.", "C. phát triển rực rỡ.", "D. tiếp tục phát triển."], ans: 2, exp: "Thế kỉ VII – cuối thế kỉ XV là thời kì hình thành và phát triển rực rỡ của văn minh Đông Nam Á." },
+      { id: 16, q: "Nội dung nào dưới đây không phản ánh đúng đời sống vật chất của cư dân Việt cổ?", opts: ["A. Nguồn lương thực chủ yếu là gạo nếp, gạo tẻ.", "B. Lấy thương mại đường biển làm nguồn sống chính.", "C. Nhà ở phổ biến là kiểu nhà sàn từ gỗ, tre, nứa,...", "D. Phương tiện đi lại chủ yếu trên sông là thuyền, bè."], ans: 1, exp: "Cư dân Việt cổ (Văn Lang – Âu Lạc) lấy nông nghiệp trồng lúa nước làm nguồn sống chính, không phải thương mại đường biển." },
+      { id: 17, q: "Cuộc cách mạng công nghiệp lần thứ ba được khởi đầu tại quốc gia nào sau đây?", opts: ["A. Anh.", "B. Đức.", "C. Mĩ.", "D. Nhật Bản."], ans: 2, exp: "CMCN lần thứ ba khởi đầu tại Mĩ vào khoảng thập niên 40 của thế kỉ XX." },
+      { id: 18, q: "Một trong những thành tựu tiêu biểu của cuộc cách mạng công nghiệp lần thứ ba trên lĩnh vực giao thông vận tải là", opts: ["A. máy bay siêu âm", "B. khám phá mặt trăng", "C. khám phá sao hỏa", "D. công nghệ tế bào"], ans: 0, exp: "Máy bay siêu âm, tàu hỏa tốc độ cao là thành tựu tiêu biểu về giao thông vận tải." },
+      { id: 19, q: "Chức năng chính của Xôphia - robot đầu tiên được cấp quyền công dân là", opts: ["A. làm việc trong dây chuyền sản xuất.", "B. dọn dẹp.", "C. trò chuyện với con người.", "D. chinh phục vũ trụ."], ans: 2, exp: "Robot Sophia (được Ả Rập Xê Út cấp quyền công dân năm 2017) nổi bật với khả năng giao tiếp, biểu cảm và trò chuyện với con người." },
+      { id: 20, q: "Quá trình xây dựng tòa nhà bằng công nghệ in 3D so với cách xây dựng khác sẽ có ưu điểm gì?", opts: ["A. Sản phẩm đẹp và bền hơn.", "B. Giá thành cạnh tranh.", "C. Tiết kiệm nhân lực và chi phí.", "D. Chịu nhiệt độ cao hơn."], ans: 2, exp: "Công nghệ in 3D trong xây dựng giúp thi công nhanh, tiết kiệm đáng kể nhân lực và chi phí." },
+      { id: 21, q: "Đền Ăng-co là công trình kiến trúc tiêu biểu của đất nước Đông Nam Á nào sau đây?", opts: ["A. Cam-pu-chia.", "B. Lào.", "C. Mi-an-ma.", "D. Thái Lan."], ans: 0, exp: "Quần thể đền Angkor (Angkor Wat, Angkor Thom) là kiệt tác kiến trúc của Campuchia." },
+      { id: 22, q: "Nội dung nào sau đây mô tả đúng về nhà nước Văn Lang?", opts: ["A. Có vũ khí tốt, thành Cổ Loa kiên cố.", "B. Kinh đô đóng tại vùng Phong Khê.", "C. Chưa có quân đội và chữ viết.", "D. Đứng đầu nhà nước là An Dương Vương."], ans: 2, exp: "Nhà nước Văn Lang còn sơ khai, chưa có luật pháp thành văn, quân đội thường trực và chữ viết riêng. (Các ý A, B, D thuộc về nhà nước Âu Lạc)." },
+      { id: 23, q: "Nội dung nào sau đây phản ánh đúng ý nghĩa của việc cư dân Đông Nam Á sáng tạo ra chữ viết riêng của mình từ thời kì cổ - trung đại?", opts: ["A. Tạo điều kiện cho sự ra đời của Nhà nước và các quốc gia thống nhất.", "B. Thể hiện tinh thần tự chủ, không vay mượn yếu tố văn hóa bên ngoài.", "C. Tạo điều kiện cho sự phát triển rực rỡ của nền văn học dân tộc.", "D. Tạo tiền đề trực tiếp cho sự phát triển kinh tế, khoa học kĩ thuật."], ans: 2, corrected: true, exp: "Lưu ý: Tờ đề khoanh nhầm B. Đáp án đúng là C. Ý B sai vì cư dân Đông Nam Á có tiếp thu chữ viết bên ngoài (chữ Phạn, chữ Hán...) rồi cải biến thành chữ riêng." },
+      { id: 24, q: "Nhận định nào sau đây là không đúng về hiện thực lịch sử?", opts: ["A. Hiện thực lịch sử tồn tại khách quan, độc lập, ngoài ý muốn của con người.", "B. Hiện thực lịch sử có thể thay đổi theo thời gian.", "C. Hiện thực lịch sử có trước nhận thức lịch sử.", "D. Hiện thực lịch sử cho ta biết những gì đã diễn ra trong quá khứ."], ans: 1, exp: "Hiện thực lịch sử là những gì đã diễn ra trong quá khứ, tồn tại khách quan và không thể thay đổi theo thời gian (chỉ có nhận thức lịch sử mới thay đổi)." },
+      { id: 25, q: "Một trong những ý nghĩa của các cuộc cách mạng công nghiệp thời kì hiện đại đối với sự phát triển kinh tế là", opts: ["A. Rút ngắn thời gian, tiết kiệm nguyên, nhiên liệu, nâng cao chất lượng sản phẩm.", "B. Làm xuất hiện nhiều trung tâm công nghiệp và thành thị đông dân.", "C. Góp phần nâng cao đời sống vật chất và tinh thần của con người.", "D. Thúc đẩy sự giao lưu, kết nối văn hóa giữa các quốc gia, châu lục."], ans: 0, exp: "Ý A nói trực tiếp về tác động kinh tế (năng suất, tiết kiệm chi phí, chất lượng sản phẩm); B, C, D thuộc về xã hội và văn hóa." },
+      { id: 26, q: "Hiện nay, để bảo tồn và phát huy giá trị di sản văn hóa, các trường học cần phải có trách nhiệm như thế nào?", opts: ["A. Trực tiếp tham gia bảo tồn và phát huy các giá trị di sản văn hóa.", "B. Cung cấp vốn để bảo tồn và phát huy các giá trị di sản văn hóa.", "C. Đào tạo, nâng cao nhận thức của người học về giá trị di sản văn hóa.", "D. Thực hiện chức năng của nhà nước về quản lí giá trị di sản văn hóa."], ans: 2, exp: "Trách nhiệm đặc trưng của trường học là giáo dục, đào tạo và nâng cao nhận thức cho học sinh, sinh viên về giá trị di sản." },
+      { id: 27, q: "Nội dung nào sau đây không phản ánh đúng ý nghĩa của những thành tựu văn minh Tây Âu thời kì Phục hưng?", opts: ["A. Xóa bỏ những giá trị văn hóa của Hy Lạp – La Mã cổ đại và xây dựng nền văn hóa mới.", "B. Là cuộc đấu tranh công khai đầu tiên của giai cấp tư sản chống lại chế độ phong kiến.", "C. Mở đường cho sự phát triển mạnh mẽ của văn minh Tây Âu trong những thế kỉ tiếp theo.", "D. Đề cao sự tư duy, sáng tạo và phát minh khoa học với những ý tưởng đi trước thời đại."], ans: 0, exp: "Phong trào Phục hưng khôi phục và kế thừa những giá trị tinh hoa của văn hóa Hy Lạp – La Mã cổ đại, chứ không phải xóa bỏ." },
+      { id: 28, q: "Nội dung nào dưới đây không phản ánh đúng cơ sở xã hội dẫn đến sự hình thành của nền văn minh Văn Lang - Âu Lạc?", opts: ["A. Xã hội phân hóa thành 2 tầng lớp: chủ nô và nô lệ.", "B. Quý tộc là những người giàu, có thế lực.", "C. Nông dân tự do chiếm đại đa số dân cư.", "D. Nô tì là tầng lớp thấp kém nhất trong xã hội."], ans: 0, exp: "Xã hội Văn Lang – Âu Lạc phân hóa thành 3 tầng lớp: quý tộc, nông dân công xã (tự do) và nô tì; không phải xã hội chiếm hữu nô lệ (chủ nô – nô lệ)." },
+      { id: 29, q: "Các cuộc cách mạng công nghiệp thời cận đại là quá trình", opts: ["A. đa dạng hóa, đa phương hóa các nước tư bản châu Âu.", "B. hình thành hai giai cấp cơ bản là nông dân và công nhân.", "C. cơ khí hóa nền sản xuất thay thế cho lao động thủ công.", "D. hình thành nền tảng tư tưởng của chủ nghĩa tư bản."], ans: 2, exp: "Bản chất của CMCN thời cận đại là chuyển từ sản xuất thủ công sang sản xuất cơ khí bằng máy móc." },
+      { id: 30, q: "Bài học quan trọng nhất rút ra từ các cuộc cách mạng công nghiệp cận đại đối với sự phát triển kinh tế hiện nay là", opts: ["A. nâng cao năng lực sáng tạo khoa học công nghệ.", "B. gia tăng khai thác triệt để tài nguyên thiên nhiên.", "C. tập trung toàn bộ nguồn lực vào sản xuất thủ công.", "D. hạn chế mở rộng hợp tác kinh tế quốc tế."], ans: 0, exp: "Khoa học – công nghệ và đổi mới sáng tạo luôn là động lực then chốt để bứt phá kinh tế." },
+      { id: 31, q: "Nói về thắng lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam, một số sử gia phương Tây cho rằng đó là một cuộc “cách mạng ăn may”. Nhận định trên được hiểu là", opts: ["A. Tư liệu thành văn.", "B. Tư liệu truyền miệng.", "C. Hiện thực lịch sử.", "D. Lịch sử được con người nhận thức."], ans: 3, exp: "Đây là quan điểm, đánh giá chủ quan của một số sử gia nên thuộc về lịch sử được con người nhận thức." },
+      { id: 32, q: "Nội dung nào dưới đây không thuộc nhiệm vụ của Sử học?", opts: ["A. Dự báo về tương lai của đất nước, nhân loại...", "B. Cung cấp tri thức về hiện thực lịch sử một cách khách quan, độc lập.", "C. Đề ra những chính sách phù hợp để phát triển đất nước.", "D. Giáo dục tình yêu quê hương, đất nước."], ans: 2, corrected: true, exp: "Lưu ý: Tờ đề khoanh nhầm A. Đáp án đúng là C. Sử học có 3 nhiệm vụ: nhận thức (B), giáo dục (D) và dự báo (A). Việc đề ra chính sách là nhiệm vụ của Nhà nước/chính trị." },
+      { id: 33, q: "Các loại hình di sản văn hóa đóng vai trò như thế nào đối với việc nghiên cứu lịch sử?", opts: ["A. Là yếu tố có thể kiểm tra tính xác thực của thông tin.", "B. Là tài liệu tham khảo quan trọng, không thể thay thế.", "C. Là nguồn sử liệu thành văn đáng tin cậy.", "D. Là nguồn sử liệu quan trọng đặc biệt."], ans: 3, exp: "Di sản văn hóa là nguồn sử liệu quan trọng đặc biệt giúp các nhà sử học miêu tả, phục dựng lịch sử." },
+      { id: 34, q: "Nhà nước Âu Lạc ra đời vào khoảng thời gian nào?", opts: ["A. Thế kỉ VII TCN.", "B. Thế kỉ III TCN.", "C. Thế kỉ I.", "D. Thế kỉ V."], ans: 1, exp: "Nhà nước Âu Lạc do Thục Phán (An Dương Vương) lập nên vào khoảng thế kỉ III TCN (khoảng năm 208 TCN)." },
+      { id: 35, q: "Thương mại quốc tế tăng lên mạnh mẽ đã phản ánh vấn đề nào sau đây?", opts: ["A. Tốc độ tăng trưởng kinh tế thế giới ngày càng cao.", "B. Thu nhập quốc dân của tất cả các nước trên thế giới tăng.", "C. Nền kinh tế các nước trên thế giới quan hệ chặt chẽ, phụ thuộc lẫn nhau.", "D. Các công ti xuyên quốc gia đẩy mạnh hoạt động ở các nước đang phát triển."], ans: 2, exp: "Thương mại quốc tế bùng nổ là biểu hiện rõ nét của xu thế toàn cầu hóa, làm các nền kinh tế gắn kết và phụ thuộc lẫn nhau." },
+      { id: 36, q: "Đâu là đặc điểm trong tín ngưỡng của cư dân Đông Nam Á thời cổ - trung đại?", opts: ["A. Cư dân Đông Nam Á có chung nhiều tín ngưỡng bản địa.", "B. Những tín ngưỡng Đông Nam Á không tồn tại dung hòa với các tôn giáo.", "C. Các tín ngưỡng Đông Nam Á được du nhập từ các nước phương Tây.", "D. Văn minh Trung Hoa, Ấn Độ ảnh hưởng sâu sắc đến tín ngưỡng Đông Nam Á."], ans: 0, exp: "Cư dân Đông Nam Á có chung nhiều tín ngưỡng bản địa (sùng bái tự nhiên, phồn thực, thờ cúng tổ tiên) và sống dung hòa với các tôn giáo ngoại nhập." },
+      { id: 37, q: "Một trong những bài học quan trọng rút ra từ các cuộc cách mạng công nghiệp thời cận đại đối với sự phát triển kinh tế của Việt Nam hiện nay là", opts: ["A. coi trọng việc áp dụng khoa học – kĩ thuật.", "B. đẩy mạnh tham gia các liên minh khu vực.", "C. chú trọng mua bằng phát minh, sáng chế.", "D. khai thác triệt để nguồn tài nguyên thiên nhiên."], ans: 0, exp: "Áp dụng thành tựu khoa học – kĩ thuật vào sản xuất là bài học cốt lõi để tăng năng suất và phát triển bền vững." },
+      { id: 38, q: "Các tín ngưỡng bản địa của cư dân Đông Nam Á thời cổ - trung đại đều bắt nguồn trên cơ sở", opts: ["A. văn minh nông nghiệp lúa nước", "B. có chung phong tục, tập quán", "C. tương đồng về khí hậu", "D. tương đồng về kinh tế, chính trị"], ans: 0, exp: "Nền văn minh nông nghiệp trồng lúa nước là cơ sở chung hình thành các tín ngưỡng bản địa (cầu mưa, thờ thần nông nghiệp, phồn thực...)." },
+      { id: 39, q: "Nội dung nào sau đây phản ánh đúng đặc điểm của các tôn giáo ở khu vực Đông Nam Á thời kì cổ - trung đại?", opts: ["A. Các tôn giáo đều được du nhập trước khi tín ngưỡng bản địa hình thành.", "B. Các tôn giáo đa dạng nhưng cùng tồn tại và phát triển một cách hòa hợp.", "C. Hồi giáo được du nhập đầu tiên vào Đông Nam Á và nhanh chóng phát triển.", "D. Quá trình du nhập của các tôn giáo không thông qua hoạt động thương mại."], ans: 1, exp: "Đông Nam Á là khu vực đa tôn giáo (Phật giáo, Hin-đu giáo, Hồi giáo, Thiên chúa giáo) nhưng cùng tồn tại, phát triển hòa hợp với nhau và với tín ngưỡng bản địa." },
+      { id: 40, q: "Nghệ thuật kiến trúc tôn giáo ở Đông Nam Á thời kì cổ - trung đại lại phong phú đa dạng vì", opts: ["A. Chịu ảnh hưởng của nhiều loại hình kiến trúc tôn giáo từ bên ngoài.", "B. Các tôn giáo như Phật giáo, Hin-đu giáo,... phát triển mạnh.", "C. Nhà nước phong kiến chủ trương xây dựng các kiến trúc tôn giáo.", "D. Kinh tế phát triển mạnh tạo điều kiện xây dựng các công trình kiến trúc."], ans: 0, corrected: true, exp: "Lưu ý: Tờ đề khoanh B. Đáp án chính xác nhất là A vì việc tiếp thu nhiều loại hình kiến trúc tôn giáo từ bên ngoài (Ấn Độ, Trung Quốc, Ả Rập, phương Tây) kết hợp bản địa mới giải thích trọn vẹn tính phong phú, đa dạng." }
+    ];
+
+    const PART2 = [
+      {
+        id: 1,
+        title: "Câu 1 — Văn minh người Việt cổ & Trống đồng Đông Sơn",
+        context: "Tư liệu nêu: Văn minh người Việt cổ với biểu tượng trống đồng Đông Sơn là nền văn minh nông nghiệp trồng lúa nước dựa trên cộng đồng xóm làng và cơ cấu nhà nước phôi thai, đặt cơ sở vững chắc cho lối sống, truyền thống và sự phát triển của quốc gia – dân tộc Việt Nam.",
+        corrected: true,
+        items: [
+          { key: "a", text: "Nền kinh tế chủ đạo của cư dân Việt cổ là nghề nông trồng lúa nước.", ans: true, exp: "Đúng. Tư liệu khẳng định rõ đây là nền văn minh nông nghiệp trồng lúa nước." },
+          { key: "b", text: "Cơ sở xã hội dẫn đến sự ra đời nhà nước Văn Lang - Âu Lạc là dựa trên nền tảng văn hóa xóm làng.", ans: true, corrected: true, exp: "Đúng (tờ đề ghi nhầm S). Sự gắn kết cộng đồng xóm làng (kẻ, chiềng, chạ) cùng sự phân hóa xã hội là cơ sở ra đời nhà nước." },
+          { key: "c", text: "Ba nền văn minh cổ trên đất nước Việt Nam có quan hệ mật thiết, lâu dài với nhau tạo nên đặc trưng truyền thống văn hóa Việt Nam: thống nhất trong đa dạng.", ans: true, corrected: true, exp: "Đúng (tờ đề ghi nhầm S). Văn Lang – Âu Lạc, Chăm-pa và Phù Nam cùng tạo nên truyền thống thống nhất trong đa dạng của văn hóa Việt Nam." },
+          { key: "d", text: "Trống đồng Đông Sơn là bảo vật chung của các cộng đồng cư dân cổ sinh sống trên đất nước Việt Nam.", ans: false, corrected: true, exp: "Sai (tờ đề ghi nhầm Đ). Trống đồng Đông Sơn là biểu tượng đặc trưng của cư dân Việt cổ (Văn Lang – Âu Lạc ở miền Bắc và Bắc Trung Bộ), không phải bảo vật chung của mọi cộng đồng cổ trên cả nước (như Chăm-pa, Phù Nam)." }
+        ]
+      },
+      {
+        id: 2,
+        title: "Câu 2 — Chữ viết Đông Nam Á thời cổ - trung đại",
+        context: "Tư liệu nêu: Các nước Đông Nam Á tiếp thu chữ viết bên ngoài để tạo chữ riêng (Việt Nam tiếp thu chữ Hán tạo chữ Nôm; các nước khác tiếp thu chữ Phạn, Pa-li tạo chữ Chăm cổ, Thái cổ, Khơ-me cổ; chữ Ả-rập du nhập vào Nam Đảo, Ma-lai-xi-a, In-đô-nê-xi-a). Từ thế kỉ XVI, nhiều nước được Latinh hóa chữ viết.",
+        items: [
+          { key: "a", text: "Đoạn tư liệu cung cấp thông tin thành tựu về chữ viết của khu vực Đông Nam Á thời kì cổ - trung đại.", ans: true, exp: "Đúng. Toàn bộ tư liệu khái quát quá trình tiếp thu và sáng tạo chữ viết ở Đông Nam Á cổ - trung đại." },
+          { key: "b", text: "Cư dân Đông Nam Á đã sáng tạo ra chữ viết riêng của mình trên cơ sở tiếp thu chữ viết từ bên ngoài.", ans: true, exp: "Đúng. Cư dân khu vực đã cải biến chữ Hán, chữ Phạn, chữ Pa-li... để sáng tạo chữ viết riêng." },
+          { key: "c", text: "Người Việt Nam đã sáng tạo ra chữ viết riêng của mình trên cơ sở tiếp thu chữ viết từ Ấn Độ.", ans: false, exp: "Sai. Người Việt Nam tiếp thu chữ Hán (Trung Quốc) để sáng tạo ra chữ Nôm, không phải từ Ấn Độ." },
+          { key: "d", text: "Từ thế kỉ XVI, chữ viết của tất cả các quốc gia Đông Nam Á đã được Latinh hóa theo ngôn ngữ phương Tây.", ans: false, exp: "Sai. Tư liệu chỉ nói 'nhiều quốc gia' (như Việt Nam, Philippines, Indonesia, Malaysia), không phải 'tất cả' (Thái Lan, Lào, Campuchia, Myanmar vẫn dùng chữ hệ Ấn Độ)." }
+        ]
+      },
+      {
+        id: 3,
+        title: "Câu 3 — Bia Võ Cạnh và chữ Phạn ở Chăm-pa",
+        context: "Tư liệu nêu: Bia Võ Cạnh (thế kỉ III – IV) là bia chữ Phạn cổ nhất Đông Nam Á, chứng minh chữ Phạn sớm du nhập vào Chăm-pa và được dùng trong triều đình; đồng thời người Chăm cũng như nhiều dân tộc Đông Nam Á khác đã tiếp thu văn tự cổ Ấn Độ để tạo chữ viết riêng.",
+        items: [
+          { key: "a", text: "Đoạn tư liệu cung cấp thông tin về hệ thống các văn bia cổ của vương quốc Chăm-pa.", ans: false, exp: "Sai. Tư liệu chỉ nêu một ví dụ tiêu biểu là bia Võ Cạnh để nói về sự du nhập của chữ Phạn, không trình bày cả hệ thống văn bia cổ." },
+          { key: "b", text: "Thông qua các văn bia cổ, ta thấy rằng, cư dân nhiều nước Đông Nam Á đã tiếp thu và sử dụng duy nhất chữ viết của Ấn Độ trong suốt thời kì tồn tại của vương quốc mình.", ans: false, exp: "Sai. Họ không chỉ dùng chữ Ấn Độ mà còn sáng tạo ra chữ viết riêng của dân tộc mình." },
+          { key: "c", text: "Bia Võ Cạnh là một minh chứng cho thấy ảnh hưởng của văn minh Ấn Độ đến văn minh Chăm-pa về mặt chữ viết.", ans: true, exp: "Đúng. Bia Võ Cạnh viết bằng chữ Phạn là bằng chứng sớm nhất về ảnh hưởng chữ viết Ấn Độ tại Chăm-pa." },
+          { key: "d", text: "Vương quốc Chăm-pa là vương quốc duy nhất ở Đông Nam Á đã sáng tạo ra được chữ viết riêng của mình trên cơ sở chữ Phạn của Ấn Độ.", ans: false, exp: "Sai. Nhiều dân tộc khác ở Đông Nam Á (Khơ-me, Thái, Lào, Miến Điện...) cũng sáng tạo chữ viết riêng từ văn tự Ấn Độ." }
+        ]
+      },
+      {
+        id: 4,
+        title: "Câu 4 — Máy tính cá nhân, Windows và Internet",
+        context: "Tư liệu nói về cuộc cách mạng của Apple – máy tính cá nhân – Windows giúp số hóa và kiểm soát thông tin, cùng với trình duyệt web khiến Internet sống động, thúc đẩy mọi người số hóa mọi thứ để chia sẻ qua mạng.",
+        items: [
+          { key: "a", text: "Đoạn tư liệu cung cấp thông tin về những thành tựu trên mọi lĩnh vực của các cuộc cách mạng công nghiệp thời kì hiện đại.", ans: false, exp: "Sai. Tư liệu chỉ đề cập đến lĩnh vực công nghệ thông tin (máy tính cá nhân, phần mềm, Internet), không phải 'mọi lĩnh vực'." },
+          { key: "b", text: "“Máy tính cá nhân”, “Windows”, “Internet” là những thành tựu tiêu biểu được khởi đầu từ cuộc cách mạng công nghiệp lần thứ tư.", ans: false, exp: "Sai. Đây là những thành tựu tiêu biểu của cuộc Cách mạng công nghiệp lần thứ ba (nửa sau thế kỉ XX)." },
+          { key: "c", text: "Sự ra đời của máy tính cá nhân, hệ điều hành, internet đã đánh dấu sự ra đời của cuộc cách mạng số hóa.", ans: true, exp: "Đúng. Máy tính cá nhân, hệ điều hành và Internet là nền tảng trực tiếp của cuộc cách mạng số hóa thông tin." },
+          { key: "d", text: "Chỉ khi có sự xuất hiện của internet, con người mới nảy sinh nhu cầu trao đổi và chia sẻ thông tin với nhau.", ans: false, exp: "Sai. Nhu cầu trao đổi thông tin có từ khi xã hội loài người hình thành; Internet chỉ làm quá trình đó nhanh chóng và rộng khắp hơn." }
+        ]
+      },
+      {
+        id: 5,
+        title: "Câu 5 — Cách mạng khoa học - kĩ thuật & Văn minh trí tuệ",
+        context: "Tư liệu nêu: Cách mạng khoa học – kĩ thuật đưa loài người sang nền văn minh trí tuệ, nơi con người đóng vai trò trung tâm, dùng tri thức phát minh ra máy móc thay thế một phần chức năng điều khiển và tư duy.",
+        items: [
+          { key: "a", text: "Cuộc cách mạng công nghiệp đòi hỏi người lao động ngày nay phải được giáo dục về học vấn, đào tạo về nghề nghiệp.", ans: true, exp: "Đúng. Trong nền văn minh trí tuệ, tri thức và trình độ chuyên môn là yêu cầu bắt buộc đối với người lao động." },
+          { key: "b", text: "Giải phóng hoàn toàn sức lao động của con người.", ans: false, exp: "Sai. Máy móc chỉ thay thế một phần chức năng điều khiển và lao động, không giải phóng hoàn toàn sức lao động con người." },
+          { key: "c", text: "Nền văn minh mới đặt ra những yêu cầu cao, những đòi hỏi mới đối với sự nghiệp giáo dục - đào tạo con người ở tất cả các quốc gia trên thế giới.", ans: true, exp: "Đúng. Giáo dục – đào tạo phải đổi mới để đáp ứng yêu cầu nguồn nhân lực chất lượng cao." },
+          { key: "d", text: "Hình thành nhiều trung tâm công nghiệp và thành thị đông dân.", ans: false, exp: "Sai. Đây là hệ quả đặc trưng của các cuộc CMCN thời cận đại (lần thứ nhất và thứ hai), không phải nội dung tư liệu nói về văn minh trí tuệ." }
+        ]
+      },
+      {
+        id: 6,
+        title: "Câu 6 — Đồ đồng Đông Sơn",
+        context: "Tư liệu nêu: Đồ đồng Đông Sơn rất phong phú về số lượng và loại hình, thể hiện trình độ luyện kim và thẩm mĩ cao; nhiều nồi nấu đồng và khuôn đúc rìu, giáo, dao găm, chuông... được tìm thấy ở Làng Cả, Vinh Quang, Làng Vạc, Đồng Mõm, Quỳ Chữ; đúc được các đồ đồng lớn, hoa văn đẹp như trống, thạp, thố.",
+        items: [
+          { key: "a", text: "Đồ đồng Đông Sơn không đa dạng về loại hình và chỉ có những đồ đồng kích thước nhỏ.", ans: false, exp: "Sai. Đồ đồng Đông Sơn cực kì phong phú, đa dạng và đã đúc được nhiều đồ đồng kích thước lớn như trống, thạp, thố." },
+          { key: "b", text: "Đoạn văn nói về nền văn hóa Đông Sơn, thuộc nền văn minh cổ của người Chăm.", ans: false, exp: "Sai. Văn hóa Đông Sơn là cơ sở của nền văn minh Văn Lang – Âu Lạc (người Việt cổ), không phải người Chăm." },
+          { key: "c", text: "Văn minh Văn Lang - Âu Lạc là một nền văn minh cổ xưa ở Việt Nam, chủ yếu phân bố ở các khu vực thuộc miền Bắc và Bắc Trung Bộ.", ans: true, exp: "Đúng. Địa bàn phân bố chính của văn minh Văn Lang – Âu Lạc là lưu vực sông Hồng, sông Mã, sông Cả (miền Bắc và Bắc Trung Bộ)." },
+          { key: "d", text: "Trình độ kỹ thuật cao trong việc chế tác đồ đồng, đặc biệt là trống đồng Đông Sơn, cho thấy người dân Văn Lang - Âu Lạc đã đạt được mức độ phát triển kỹ thuật vượt trội.", ans: true, exp: "Đúng. Kĩ thuật đúc trống đồng với hoa văn tinh xảo là đỉnh cao luyện kim thời cổ đại ở Việt Nam." }
+        ]
+      }
+    ];
+
+    const PART3 = [
+      {
+        id: 1,
+        q: "Khi dùng mạng xã hội nói chung, em thấy có những điểm tích cực và hạn chế nào? Làm gì để khắc phục những hạn chế đó?",
+        guide: [
+          "Tích cực: Kết nối bạn bè/người thân nhanh chóng; cập nhật tin tức, kiến thức học tập phong phú; mở rộng cơ hội giải trí, kinh doanh và giao lưu văn hóa.",
+          "Hạn chế: Dễ gây nghiện, tốn thời gian, ảnh hưởng sức khỏe và học tập; nguy cơ tiếp xúc tin giả (fake news), lừa đảo, bạo lực mạng, lộ thông tin cá nhân.",
+          "Biện pháp khắc phục: Đặt giới hạn thời gian sử dụng hợp lí; kiểm chứng thông tin từ nguồn chính thống; bảo mật tài khoản cá nhân; ứng xử văn minh và cân bằng giữa thế giới ảo với hoạt động ngoài đời thực."
+        ]
+      },
+      {
+        id: 2,
+        q: "Từ tác động hai mặt của các cuộc cách mạng công nghiệp thời hiện đại, em hãy đề xuất 02 giải pháp cụ thể nhằm giảm thiểu ô nhiễm môi trường trong kỉ nguyên số hiện nay.",
+        guide: [
+          "Giải pháp 1 (Xử lí rác thải điện tử): Phân loại, thu gom và tái chế đúng quy trình các thiết bị điện tử cũ (điện thoại, pin, máy tính) thay vì vứt lẫn vào rác sinh hoạt; ưu tiên sửa chữa và kéo dài tuổi thọ thiết bị.",
+          "Giải pháp 2 (Ứng dụng công nghệ xanh & tiết kiệm năng lượng): Sử dụng năng lượng tái tạo (điện mặt trời, điện gió), tắt thiết bị khi không dùng, dùng công nghệ số (IoT, AI) để tối ưu điện năng, giảm in ấn giấy tờ (số hóa tài liệu)."
+        ]
+      },
+      {
+        id: 3,
+        q: "“Kiến trúc, điêu khắc của văn minh Đông Nam Á thời cổ - trung đại có ảnh hưởng từ kiến trúc của Ấn Độ”, lấy ví dụ và giải thích.",
+        guide: [
+          "Giải thích: Qua giao lưu thương mại và truyền bá Phật giáo, Hin-đu giáo từ Ấn Độ, cư dân Đông Nam Á tiếp thu phong cách đền tháp (mô phỏng núi Tu-di/Meru), tháp Phật (Stupa) và nghệ thuật điêu khắc tượng thần/Phật, nhưng sáng tạo thêm nét bản địa.",
+          "Ví dụ tiêu biểu: Quần thể đền Ăng-co Vát, Ăng-co Thom (Campuchia); Đền Bô-rô-bu-đua (Indonesia); Thánh địa Mỹ Sơn (Việt Nam); Chùa Vàng Shwedagon (Myanmar); Thạt Luổng (Lào)."
+        ]
+      },
+      {
+        id: 4,
+        q: "Phân tích ý nghĩa của các cuộc cách mạng công nghiệp lần thứ ba và thứ tư.",
+        guide: [
+          "Về kinh tế: Tăng năng suất lao động vượt bậc, rút ngắn thời gian sản xuất, tiết kiệm nguyên nhiên liệu, nâng cao chất lượng sản phẩm; thúc đẩy toàn cầu hóa và kinh tế tri thức.",
+          "Về xã hội: Thay đổi cơ cấu lao động (tăng lao động trí óc, giảm lao động giản đơn), nâng cao đời sống vật chất – tinh thần, mở rộng giao lưu và kết nối toàn cầu.",
+          "Về văn hóa – giáo dục: Tri thức được số hóa, phổ biến rộng rãi, tạo điều kiện học tập suốt đời và giao lưu văn hóa đa chiều."
+        ]
+      },
+      {
+        id: 5,
+        q: "Tại sao nói: đời sống vật chất, tinh thần của cư dân Việt cổ rất giản dị, gần gũi, gắn liền với thiên nhiên? Lấy minh chứng cụ thể?",
+        guide: [
+          "Vì cư dân Việt cổ sống bằng nghề nông trồng lúa nước, khai thác trực tiếp sản vật tự nhiên xung quanh và hòa hợp với môi trường sông nước.",
+          "Minh chứng vật chất: Ăn cơm nếp/tẻ, rau củ, cá; ở nhà sàn làm từ gỗ, tre, nứa để tránh thú dữ và lũ lụt; đi lại chủ yếu bằng thuyền, bè trên sông; mặc váy, đóng khố giản dị.",
+          "Minh chứng tinh thần: Tín ngưỡng thờ các vị thần tự nhiên (thần Mặt Trời, thần Sông, thần Núi), tín ngưỡng phồn thực cầu mùa màng sinh sôi; lễ hội gắn với chu kì nông nghiệp."
+        ]
+      },
+      {
+        id: 6,
+        q: "Phân tích những nét văn hóa độc đáo của cư dân Văn Lang – Âu Lạc còn được lưu giữ đến ngày nay trong đời sống của người Việt.",
+        guide: [
+          "Tín ngưỡng: Tục thờ cúng tổ tiên, thờ các vị anh hùng dân tộc (Giỗ Tổ Hùng Vương mùng 10/3 âm lịch).",
+          "Phong tục, tập quán: Tục ăn trầu, gói bánh chưng – bánh giầy dịp Tết, tổ chức lễ hội mùa xuân (đua thuyền, đấu vật, hát giao duyên).",
+          "Văn hóa vật chất & biểu tượng: Văn hóa ẩm thực từ lúa gạo, nước mắm; hình tượng trống đồng Đông Sơn và chim Lạc trở thành biểu tượng văn hóa quốc gia."
+        ]
+      },
+      {
+        id: 7,
+        q: "Trình bày những thành tựu văn minh Đông Nam Á thời cổ - trung đại.",
+        guide: [
+          "Tín ngưỡng – Tôn giáo: Tín ngưỡng bản địa (sùng bái tự nhiên, phồn thực, thờ tổ tiên) dung hòa với Phật giáo, Hin-đu giáo, Hồi giáo, Thiên chúa giáo.",
+          "Chữ viết – Văn học: Tiếp thu chữ Phạn, chữ Hán... sáng tạo chữ viết riêng (chữ Nôm, chữ Thái cổ, Khơ-me cổ...); văn học dân gian và văn học viết phát triển phong phú (sử thi, truyện thơ).",
+          "Kiến trúc – Điêu khắc: Đạt đỉnh cao với kiến trúc dân gian, cung đình và tôn giáo (Ăng-co Vát, Bô-rô-bu-đua, Mỹ Sơn, Hoàng thành Thăng Long...); điêu khắc tượng Phật, thần Hin-đu và phù điêu tinh xảo."
+        ]
+      }
+    ];
+
+    let currentTab = "p1";
+    let currentFilter = "all";
+    const p1Answers = {}; // { id: selectedIdx }
+    const p2Answers = {}; // { "qId-key": boolean }
+
+    function updateStats() {
+      let done = 0, correct = 0;
+      PART1.forEach(q => {
+        if (p1Answers[q.id] !== undefined) {
+          done++;
+          if (p1Answers[q.id] === q.ans) correct++;
+        }
+      });
+      PART2.forEach(q => {
+        q.items.forEach(it => {
+          const k = `${q.id}-${it.key}`;
+          if (p2Answers[k] !== undefined) {
+            done++;
+            if (p2Answers[k] === it.ans) correct++;
+          }
+        });
+      });
+      const total = PART1.length + PART2.reduce((s, q) => s + q.items.length, 0);
+      document.getElementById("stat-done").textContent = `${done} / ${total}`;
+      document.getElementById("stat-correct").textContent = correct;
+      document.getElementById("stat-rate").textContent = done ? `${Math.round((correct / done) * 100)}%` : "0%";
+    }
+
+    function render() {
+      const container = document.getElementById("quiz-container");
+      const filterBar = document.getElementById("filter-bar");
+      filterBar.style.display = currentTab === "p3" ? "none" : "flex";
+      container.innerHTML = "";
+
+      if (currentTab === "p1") {
+        const list = PART1.filter(q => {
+          if (currentFilter === "corrected") return q.corrected;
+          if (currentFilter === "wrong") return p1Answers[q.id] !== undefined && p1Answers[q.id] !== q.ans;
+          return true;
+        });
+        if (!list.length) {
+          container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">Không có câu nào khớp bộ lọc hiện tại.</div>`;
+          return;
+        }
+        list.forEach(q => {
+          const chosen = p1Answers[q.id];
+          const card = document.createElement("div");
+          card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3";
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-semibold text-sm sm:text-base leading-snug">
+                <span class="text-[var(--primary)]">Câu ${q.id}.</span> ${q.q}
+              </div>
+              ${q.corrected ? `<span class="badge-warn shrink-0 text-xs px-2 py-0.5 rounded-full font-medium">Đề khoanh nhầm</span>` : ""}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.opts.map((opt, idx) => {
+                let cls = "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]";
+                if (chosen !== undefined) {
+                  if (idx === q.ans) cls = "opt-correct font-medium";
+                  else if (idx === chosen) cls = "opt-wrong";
+                }
+                return `<button data-qid="${q.id}" data-idx="${idx}" class="p1-opt text-left text-xs sm:text-sm p-3 rounded-lg border transition ${cls}">${opt}</button>`;
+              }).join("")}
+            </div>
+            ${chosen !== undefined ? `
+              <div class="text-xs sm:text-sm p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold ${chosen === q.ans ? "text-[var(--success)]" : "text-[var(--error)]"}">
+                  ${chosen === q.ans ? "✓ Chính xác!" : `✗ Chưa đúng — Đáp án đúng là ${["A","B","C","D"][q.ans]}`}
+                </div>
+                <div class="text-[var(--muted-foreground)]">${q.exp}</div>
+              </div>
+            ` : ""}
+          `;
+          container.appendChild(card);
+        });
+      } else if (currentTab === "p2") {
+        const list = PART2.filter(q => {
+          if (currentFilter === "corrected") return q.corrected;
+          if (currentFilter === "wrong") return q.items.some(it => {
+            const k = `${q.id}-${it.key}`;
+            return p2Answers[k] !== undefined && p2Answers[k] !== it.ans;
+          });
+          return true;
+        });
+        if (!list.length) {
+          container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">Không có câu nào khớp bộ lọc hiện tại.</div>`;
+          return;
+        }
+        list.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3";
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-semibold text-sm sm:text-base text-[var(--primary)]">${q.title}</h2>
+              ${q.corrected ? `<span class="badge-warn shrink-0 text-xs px-2 py-0.5 rounded-full font-medium">Có ý đề ghi nhầm</span>` : ""}
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] bg-[var(--content)] p-3 rounded-lg border border-[var(--card-border)] italic">${q.context}</p>
+            <div class="space-y-2.5">
+              ${q.items.map(it => {
+                const k = `${q.id}-${it.key}`;
+                const chosen = p2Answers[k];
+                const btnT = chosen === true ? (it.ans === true ? "opt-correct font-semibold" : "opt-wrong font-semibold") : (chosen !== undefined && it.ans === true ? "opt-correct" : "border-[var(--border)] bg-[var(--content)]");
+                const btnF = chosen === false ? (it.ans === false ? "opt-correct font-semibold" : "opt-wrong font-semibold") : (chosen !== undefined && it.ans === false ? "opt-correct" : "border-[var(--border)] bg-[var(--content)]");
+                return `
+                  <div class="p-3 rounded-lg border border-[var(--card-border)] space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div class="text-xs sm:text-sm"><span class="font-semibold">${it.key})</span> ${it.text}</div>
+                      <div class="flex gap-2 shrink-0">
+                        <button data-key="${k}" data-val="true" class="p2-opt px-3 py-1 rounded-md border text-xs transition ${btnT}">Đúng</button>
+                        <button data-key="${k}" data-val="false" class="p2-opt px-3 py-1 rounded-md border text-xs transition ${btnF}">Sai</button>
+                      </div>
+                    </div>
+                    ${chosen !== undefined ? `
+                      <div class="text-xs pt-1.5 border-t border-[var(--card-border)] text-[var(--muted-foreground)]">
+                        <span class="font-semibold ${chosen === it.ans ? "text-[var(--success)]" : "text-[var(--error)]"}">
+                          ${chosen === it.ans ? "✓ Đúng!" : "✗ Sai!"}
+                        </span> ${it.exp}
+                      </div>
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        PART3.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3";
+          card.innerHTML = `
+            <div class="font-semibold text-sm sm:text-base">
+              <span class="text-[var(--primary)]">Câu ${q.id}.</span> ${q.q}
+            </div>
+            <details class="group">
+              <summary class="cursor-pointer inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--link)] select-none">
+                Xem gợi ý trả lời chuẩn
+              </summary>
+              <ul class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-[var(--muted-foreground)] bg-[var(--content)] p-3.5 rounded-lg border border-[var(--card-border)] list-disc pl-5">
+                ${q.guide.map(g => `<li>${g}</li>`).join("")}
+              </ul>
+            </details>
+          `;
+          container.appendChild(card);
+        });
+      }
+      updateStats();
+    }
+
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest(".tab-btn");
+      if (tabBtn) {
+        currentTab = tabBtn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("tab-active", b.dataset.tab === currentTab);
+          b.classList.toggle("bg-[var(--content)]", b.dataset.tab !== currentTab);
+        });
+        render();
+        return;
+      }
+
+      const filterBtn = e.target.closest(".filter-btn");
+      if (filterBtn) {
+        currentFilter = filterBtn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          const active = b.dataset.filter === currentFilter;
+          b.className = active
+            ? "filter-btn px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "filter-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)]";
+        });
+        render();
+        return;
+      }
+
+      const p1Opt = e.target.closest(".p1-opt");
+      if (p1Opt) {
+        const qid = Number(p1Opt.dataset.qid);
+        const idx = Number(p1Opt.dataset.idx);
+        p1Answers[qid] = idx;
+        render();
+        return;
+      }
+
+      const p2Opt = e.target.closest(".p2-opt");
+      if (p2Opt) {
+        const key = p2Opt.dataset.key;
+        const val = p2Opt.dataset.val === "true";
+        p2Answers[key] = val;
+        render();
+        return;
+      }
+
+      if (e.target.id === "btn-reset") {
+        Object.keys(p1Answers).forEach(k => delete p1Answers[k]);
+        Object.keys(p2Answers).forEach(k => delete p2Answers[k]);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
